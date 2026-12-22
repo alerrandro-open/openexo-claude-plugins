@@ -9,16 +9,56 @@ Marketplace do time OpenExO. Hoje tem um plugin, `orbit`, com duas skills:
 
 ## Instalar
 
-No terminal:
+### Pelo Claude, com um prompt
+
+O jeito mais fácil, no macOS ou no Windows: abra uma sessão no app Claude (aba Code) ou no `claude` do terminal e cole o prompt abaixo. Ele instala o plugin, cria o seu perfil, confere o token da API e, se você quiser, agenda a varredura do dia.
+
+A tabela de listas dos projetos não está aqui, porque o repositório é público: ela é passada no grupo interno do time. Cole a tabela no fim do prompt antes de enviar. Sem ela, a skill pergunta o link e a etiqueta da lista na primeira vez que você trabalhar em cada projeto.
+
+````markdown
+Instale para mim o plugin do Orbit do time OpenExO, nesta ordem:
+
+1. Rode `claude plugin marketplace add alerrandro-open/openexo-claude-plugins` e depois `claude plugin install orbit@openexo`. Se o comando `claude` não existir no terminal, use o executável do Claude Code que vem dentro do app Claude. Se eu já tiver o plugin, rode `claude plugin marketplace update openexo` e `claude plugin update orbit@openexo`.
+2. Se existir a pasta `~/.claude/skills/orbit` (versão antiga copiada à mão), me mostre o que tem nela e pergunte antes de apagar.
+3. Pergunte meu nome exatamente como aparece no Orbit (campo Responsáveis), em que pasta ficam meus projetos e se há projetos que nunca devem ir para o Orbit (pessoais ou de outra empresa). Crie o arquivo `~/.claude/orbit-perfil.md` com o conteúdo abaixo. Na seção "Listas", coloque as linhas da tabela de listas do time que eu colar no fim desta mensagem; se eu não colar nenhuma, deixe a tabela vazia. Se o arquivo já existir, não apague nada: só acrescente as linhas e os campos que faltarem.
+
+```markdown
+# Perfil Orbit
+
+- Nome no Orbit: <meu nome>
+- Prioridade padrão: Alta
+- Horas estimadas padrão: 1h
+- Confirmar antes de criar: sim
+- Pastas de projetos: <pasta dos meus projetos, ex.: ~/Documents/Projetos>
+- Ignorar: <projetos que não vão para o Orbit, separados por vírgula>
+
+## Listas
+
+| Projeto (repo) | Lista no Orbit | Etiqueta |
+|---|---|---|
+
+## Notas
+```
+
+4. Token da API: rode `python3 skills/orbit/scripts/orbit_api.py token`, a partir da pasta do plugin (`~/.claude/plugins/cache/openexo/orbit/<versão>`), para conferir (no Windows, `python` ou `py`; se o Python não estiver instalado, me peça para rodar `winget install Python.Python.3.12` e abrir uma sessão nova). Se não houver token, me oriente a criar um no Orbit (Configurações > Perfil · Tokens de API) e a guardá-lo eu mesmo no cofre do sistema: no macOS, no Terminal, `security add-generic-password -U -a "$USER" -s orbit-api-token -w`; no Windows, `cmdkey /generic:orbit-api-token /user:orbit /pass`. O comando pede o token: eu colo e teclo Enter. Nunca me peça o token no chat nem grave em arquivo. Depois confira de novo.
+5. Pergunte se quero a varredura do dia agendada (dias úteis, 12h e 18h). Se sim, crie a tarefa agendada com um prompt que comece por `[varredura-orbit]` e peça para rodar a skill `orbit:dia`, mostrar o plano e só registrar no Orbit depois do meu ok.
+6. No fim, me avise que o plugin só vale a partir de uma sessão nova e como usar: "registra no Orbit" ao fechar uma entrega, "registra meu dia no Orbit" e "o que tenho pendente no Orbit?". Para deixar uma sessão fora do Orbit, começo uma mensagem com `[sem-orbit]`. Sem token, o registro vai pelo navegador e precisa da extensão Claude in Chrome conectada e logada no Orbit.
+
+Tabela de listas do time:
+
+<cole aqui a tabela recebida no grupo interno>
+````
+
+### Pelo terminal
 
 ```bash
 claude plugin marketplace add alerrandro-open/openexo-claude-plugins
 claude plugin install orbit@openexo
 ```
 
-Ou dentro de uma sessão do `claude`: `/plugin marketplace add alerrandro-open/openexo-claude-plugins` e depois `/plugin install orbit@openexo`.
+Ou dentro de uma sessão do `claude`: `/plugin marketplace add alerrandro-open/openexo-claude-plugins` e depois `/plugin install orbit@openexo`. Se o comando `claude` não existir no terminal, use o prompt acima: o Claude pode usar o executável do Claude Code que vem dentro do app.
 
-Só usa o app Claude (aba Code)? Peça numa sessão para rodar esses dois comandos. Se o comando `claude` não existir no terminal, o Claude pode usar o executável do Claude Code que vem dentro do app.
+Por esse caminho, o perfil e o token ficam por sua conta (veja [Token da API](#token-da-api) e [Perfil](#perfil)).
 
 O plugin passa a valer na próxima sessão. Tinha a skill copiada à mão em `~/.claude/skills/orbit`? Apague essa pasta, senão as duas versões ficam carregadas.
 
@@ -50,7 +90,7 @@ Sem token, a skill registra pelo navegador: é preciso ter a extensão **Claude 
 
 Cada pessoa tem o próprio perfil em `~/.claude/orbit-perfil.md`: nome como aparece no Orbit, prioridade e horas padrão, se quer confirmar antes de criar e a tabela de listas dos projetos (repo → lista do Orbit → etiquetas). Esse arquivo não é apagado nas atualizações.
 
-As listas não ficam neste repositório, que é público: o time recebe a tabela junto com o prompt de instalação. Sem perfil, a skill pergunta o nome no primeiro uso e cria o arquivo; projeto sem lista no perfil, ela pergunta o link e a etiqueta e grava.
+As listas não ficam neste repositório, que é público: o time recebe a tabela no grupo interno, para colar no fim do [prompt de instalação](#pelo-claude-com-um-prompt). Sem perfil, a skill pergunta o nome no primeiro uso e cria o arquivo; projeto sem lista no perfil, ela pergunta o link e a etiqueta e grava.
 
 ## Varredura do dia
 
